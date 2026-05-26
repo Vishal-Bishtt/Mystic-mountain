@@ -22,7 +22,7 @@ export function RoomCard({ room }: RoomCardProps) {
     pricePerNight = 18000,
     capacity = 2,
     size = 450,
-    images = ["https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=600&auto=format&fit=crop"],
+    images = [],
   } = room;
 
   return (
@@ -35,14 +35,20 @@ export function RoomCard({ room }: RoomCardProps) {
     >
       {/* Image container with zoom hover */}
       <div className="relative h-64 w-full overflow-hidden bg-neutral-800">
-        <Image
-          src={images[0]}
-          alt={name}
-          fill
-          sizes="(max-w-768px) 100vw, 33vw"
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-          priority={false}
-        />
+        {images[0] ? (
+          <Image
+            src={images[0]}
+            alt={name}
+            fill
+            sizes="(max-w-768px) 100vw, 33vw"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+            priority={false}
+          />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center text-xs uppercase tracking-widest text-neutral-500">
+            Image Unavailable
+          </div>
+        )}
         {/* Price tag */}
         <div className="absolute top-4 left-4 bg-background/90 backdrop-blur-sm px-3 py-1.5 rounded-sm border border-border/40 text-xs font-semibold uppercase tracking-wider text-primary">
           ₹{pricePerNight.toLocaleString()}/Night

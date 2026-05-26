@@ -3,7 +3,6 @@ import { Container } from "@/components/shared/Container";
 import { SectionWrapper } from "@/components/shared/SectionWrapper";
 import { PageBanner } from "@/components/shared/PageBanner";
 import { RoomCard } from "@/components/rooms/RoomCard";
-import { ROOM_CATALOG } from "@/config/rooms";
 import { connectToDatabase } from "@/lib/db";
 import Room from "@/models/Room";
 
@@ -18,17 +17,18 @@ export default async function StayPage() {
     await connectToDatabase();
     rooms = await Room.find({}).lean();
   } catch (error) {
-    console.error("Failed to load rooms from database, falling back to config catalog:", error);
+    console.error("Failed to load rooms from database:", error);
   }
 
-  const displayRooms = rooms && rooms.length > 0 ? JSON.parse(JSON.stringify(rooms)) : ROOM_CATALOG;
+  const displayRooms = rooms && rooms.length > 0 ? JSON.parse(JSON.stringify(rooms)) : [];
+  const bannerImage = displayRooms[0]?.images?.[0] || "";
 
   return (
     <div>
       <PageBanner
         title="Rooms & Suites"
         subtitle="Unparalleled Comfort Above the Mist"
-        backgroundImage="https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=1600&auto=format&fit=crop"
+        backgroundImage={bannerImage}
       />
 
       <SectionWrapper bg="default">
@@ -52,13 +52,19 @@ export default async function StayPage() {
           </div>
 
           {/* Rooms Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {displayRooms.map((room: any) => (
-              <React.Suspense key={room.slug} fallback={<div className="h-[400px] bg-card animate-pulse rounded-lg border border-border/20" />}>
-                <RoomCard room={room} />
-              </React.Suspense>
-            ))}
-          </div>
+          {displayRooms.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-border/40 bg-card/20 py-16 text-center text-xs uppercase tracking-widest text-muted-foreground">
+              No rooms are available right now.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {displayRooms.map((room: any) => (
+                <React.Suspense key={room.slug} fallback={<div className="h-[400px] bg-card animate-pulse rounded-lg border border-border/20" />}>
+                  <RoomCard room={room} />
+                </React.Suspense>
+              ))}
+            </div>
+          )}
         </Container>
       </SectionWrapper>
     </div>

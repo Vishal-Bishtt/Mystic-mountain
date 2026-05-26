@@ -4,9 +4,10 @@ export class UploadService {
   static async uploadImage(base64Image: string, folder = "mystic-mountain"): Promise<string> {
     try {
       const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
-      if (!cloudName || cloudName === "mock_cloud") {
-        console.log("[Upload Gateway Sandbox] Simulating Cloudinary upload. Returning placeholder image.");
-        return "https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=800&auto=format&fit=crop";
+      const apiKey = process.env.CLOUDINARY_API_KEY;
+      const apiSecret = process.env.CLOUDINARY_API_SECRET;
+      if (!cloudName || !apiKey || !apiSecret) {
+        throw new Error("Cloudinary configuration is missing.");
       }
 
       const uploadResponse = await cloudinary.uploader.upload(base64Image, {
@@ -21,8 +22,8 @@ export class UploadService {
 
       return uploadResponse.secure_url;
     } catch (error) {
-      console.error("Cloudinary Upload Failed. Fallback to placeholder image:", error);
-      return "https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=800&auto=format&fit=crop";
+      console.error("Cloudinary upload failed:", error);
+      throw error;
     }
   }
 }

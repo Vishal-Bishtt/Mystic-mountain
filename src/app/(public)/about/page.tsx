@@ -3,19 +3,33 @@ import { Container } from "@/components/shared/Container";
 import { SectionWrapper } from "@/components/shared/SectionWrapper";
 import { PageBanner } from "@/components/shared/PageBanner";
 import { CTASection } from "@/components/shared/CTASection";
+import { connectToDatabase } from "@/lib/db";
+import Gallery from "@/models/Gallery";
 
 export const metadata = {
   title: "About Us | Our Story & Heritage",
   description: "Learn about the foundation and design principles of Mystic Mountain Resort.",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  let bannerImage = "";
+  let visionImage = "";
+
+  try {
+    await connectToDatabase();
+    const items = await Gallery.find({}).sort({ createdAt: -1 }).limit(2).lean();
+    bannerImage = items[0]?.image || "";
+    visionImage = items[1]?.image || bannerImage;
+  } catch (error) {
+    console.error("Failed to load about page images:", error);
+  }
+
   return (
     <div>
       <PageBanner
         title="Our Story"
         subtitle="Heritage of Elevated Serenity"
-        backgroundImage="https://images.unsplash.com/photo-1486873249359-2731bd6dafc7?q=80&w=1600&auto=format&fit=crop"
+        backgroundImage={bannerImage}
       />
 
       {/* The Vision Section */}
@@ -36,12 +50,14 @@ export default function AboutPage() {
             </p>
           </div>
           <div className="relative h-96 rounded-xl overflow-hidden shadow-lg border border-border/20">
-            <div
-              className="absolute inset-0 bg-cover bg-center"
-              style={{
-                backgroundImage: `url('https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=800&auto=format&fit=crop')`,
-              }}
-            />
+            {visionImage && (
+              <div
+                className="absolute inset-0 bg-cover bg-center"
+                style={{
+                  backgroundImage: `url('${visionImage}')`,
+                }}
+              />
+            )}
           </div>
         </Container>
       </SectionWrapper>

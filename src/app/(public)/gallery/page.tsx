@@ -3,19 +3,30 @@ import { Container } from "@/components/shared/Container";
 import { SectionWrapper } from "@/components/shared/SectionWrapper";
 import { PageBanner } from "@/components/shared/PageBanner";
 import { GalleryGrid } from "@/components/gallery/GalleryGrid";
+import { connectToDatabase } from "@/lib/db";
+import Gallery from "@/models/Gallery";
 
 export const metadata = {
   title: "Gallery | Mystic Mountain Visual Showcase",
   description: "Browse pictures of our luxury mountain chalets, private pool villas, and wellness locations.",
 };
 
-export default function GalleryPage() {
+export default async function GalleryPage() {
+  let bannerImage = "";
+  try {
+    await connectToDatabase();
+    const latest = await Gallery.findOne({}).sort({ createdAt: -1 }).lean();
+    bannerImage = latest?.image || "";
+  } catch (error) {
+    console.error("Failed to load gallery banner image:", error);
+  }
+
   return (
     <div>
       <PageBanner
         title="Visual Gallery"
         subtitle="A Glimpse of Pristine Elegance"
-        backgroundImage="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1600&auto=format&fit=crop"
+        backgroundImage={bannerImage}
       />
 
       <SectionWrapper bg="default">

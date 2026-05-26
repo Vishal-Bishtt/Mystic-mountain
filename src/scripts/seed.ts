@@ -27,8 +27,15 @@ async function seed() {
     // Seed default administrative and guest profiles
     await User.deleteMany({ email: { $in: ["admin@mysticmountain.com", "guest@mysticmountain.com"] } });
     
-    const adminPassword = await bcrypt.hash("luxuryadmin123", 10);
-    const guestPassword = await bcrypt.hash("luxuryguest123", 10);
+    const adminSeedPassword = process.env.SEED_ADMIN_PASSWORD;
+    const guestSeedPassword = process.env.SEED_GUEST_PASSWORD;
+
+    if (!adminSeedPassword || !guestSeedPassword) {
+      throw new Error("Missing seed user passwords. Set SEED_ADMIN_PASSWORD and SEED_GUEST_PASSWORD.");
+    }
+
+    const adminPassword = await bcrypt.hash(adminSeedPassword, 10);
+    const guestPassword = await bcrypt.hash(guestSeedPassword, 10);
 
     await User.create([
       {

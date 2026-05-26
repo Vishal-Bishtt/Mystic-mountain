@@ -4,9 +4,17 @@ import bcrypt from "bcryptjs";
 export const seedUsers = async () => {
   console.log("Seeding users...");
 
-  const adminPassword = await bcrypt.hash("luxuryadmin123", 10);
-  const guestPassword = await bcrypt.hash("luxuryguest123", 10);
-  const userPassword = await bcrypt.hash("luxuryuser123", 10);
+  const adminSeedPassword = process.env.SEED_ADMIN_PASSWORD;
+  const guestSeedPassword = process.env.SEED_GUEST_PASSWORD;
+  const userSeedPassword = process.env.SEED_USER_PASSWORD;
+
+  if (!adminSeedPassword || !guestSeedPassword || !userSeedPassword) {
+    throw new Error("Missing seed user passwords. Set SEED_ADMIN_PASSWORD, SEED_GUEST_PASSWORD, and SEED_USER_PASSWORD.");
+  }
+
+  const adminPassword = await bcrypt.hash(adminSeedPassword, 10);
+  const guestPassword = await bcrypt.hash(guestSeedPassword, 10);
+  const userPassword = await bcrypt.hash(userSeedPassword, 10);
 
   const usersData = [
     {

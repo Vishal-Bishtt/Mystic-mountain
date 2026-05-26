@@ -35,7 +35,7 @@ export const seedGallery = async () => {
       category: "Dining",
     },
     {
-      image: "https://images.unsplash.com/photo-1486873249359-2731bd6dafc7?q=80&w=600&auto=format&fit=crop",
+      image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=600&auto=format&fit=crop",
       title: "Guided Alpine Mountain Peaks",
       category: "Outdoors",
     },

@@ -8,7 +8,7 @@ import { IRoom } from "@/models/Room";
 
 import { connectToDatabase } from "@/lib/db";
 import Room from "@/models/Room";
-import { ROOM_CATALOG } from "@/config/rooms";
+import { notFound } from "next/navigation";
 
 // Load function
 const getRoomDetails = async (slug: string) => {
@@ -22,13 +22,18 @@ const getRoomDetails = async (slug: string) => {
     console.error("Failed to load room details from database:", error);
   }
 
-  // Fallback to static catalog
-  return ROOM_CATALOG.find((r) => r.slug === slug) || ROOM_CATALOG[0];
+  return null;
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const room = await getRoomDetails(id);
+  if (!room) {
+    return {
+      title: "Room Not Found | Mystic Mountain Resort",
+      description: "The requested room could not be found.",
+    };
+  }
   const baseUrl = process.env.NEXTAUTH_URL || "https://mysticmountain.resort";
   const canonicalUrl = `${baseUrl}/stay/${id}`;
 
@@ -73,6 +78,9 @@ export default async function RoomDetailPage({
   const { id } = await params;
   const search = await searchParams;
   const room = await getRoomDetails(id);
+  if (!room) {
+    notFound();
+  }
 
   // Construct back link carrying query parameters
   const queryStr = new URLSearchParams(search as Record<string, string>).toString();

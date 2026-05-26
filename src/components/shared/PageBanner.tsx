@@ -10,15 +10,19 @@ interface PageBannerProps {
 export function PageBanner({
   title,
   subtitle,
-  backgroundImage = "https://images.unsplash.com/photo-1486873249359-2731bd6dafc7?q=80&w=1600&auto=format&fit=crop", // Elegant default mountain forest image
+  backgroundImage,
 }: PageBannerProps) {
+  const hasBackground = Boolean(backgroundImage);
+
   return (
     <div className="relative h-[40vh] min-h-[300px] flex items-center justify-center bg-neutral-950 overflow-hidden">
       {/* Background image with parallax overlay effect */}
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-40 scale-105 transition-transform duration-1000"
-        style={{ backgroundImage: `url(${backgroundImage})` }}
-      />
+      {hasBackground && (
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-40 scale-105 transition-transform duration-1000"
+          style={{ backgroundImage: `url(${backgroundImage})` }}
+        />
+      )}
       <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-neutral-950/70" />
 
       {/* Content wrapper */}

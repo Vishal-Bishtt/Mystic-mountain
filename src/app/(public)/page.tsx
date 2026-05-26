@@ -7,61 +7,9 @@ import { RoomCard } from "@/components/rooms/RoomCard";
 import { ExperienceCard } from "@/components/shared/ExperienceCard";
 import { TestimonialCard } from "@/components/shared/TestimonialCard";
 import { CTASection } from "@/components/shared/CTASection";
-
-// Mock Data for layout displays
-const featuredRooms = [
-  {
-    name: "Valley View Vista Suite",
-    slug: "valley-view-vista-suite",
-    type: "suite" as const,
-    pricePerNight: 24000,
-    capacity: 2,
-    size: 550,
-    images: ["https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=600&auto=format&fit=crop"],
-  },
-  {
-    name: "Mystic Peak Private Villa",
-    slug: "mystic-peak-private-villa",
-    type: "villa" as const,
-    pricePerNight: 48000,
-    capacity: 4,
-    size: 950,
-    images: ["https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=600&auto=format&fit=crop"],
-  },
-  {
-    name: "Alpen Sky Penthouse",
-    slug: "alpen-sky-penthouse",
-    type: "penthouse" as const,
-    pricePerNight: 75000,
-    capacity: 6,
-    size: 1400,
-    images: ["https://images.unsplash.com/photo-1566665797739-1674de7a421a?q=80&w=600&auto=format&fit=crop"],
-  },
-];
-
-const homeExperiences = [
-  {
-    title: "Soma Ayurvedic Spa & Wellness",
-    category: "Wellness",
-    description: "Indulge in personalized massage rituals, hot stone heat therapy, and certified herbal remedies led by world-class yogic practitioners.",
-    image: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=600&auto=format&fit=crop",
-    duration: "Daily sessions",
-  },
-  {
-    title: "Summit Heights Dining Room",
-    category: "Culinary",
-    description: "A seasonal tasting menu curated by Michelin-decorated chefs, featuring organic high-altitude herbs and panoramic peaks backdrop.",
-    image: "https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?q=80&w=600&auto=format&fit=crop",
-    duration: "Dinner 6PM - 10PM",
-  },
-  {
-    title: "Guided Alpine Glacial Trek",
-    category: "Adventure",
-    description: "Explore hidden evergreen paths and crystal crevasses with our certified alpine mountaineering guides.",
-    image: "https://images.unsplash.com/photo-1486873249359-2731bd6dafc7?q=80&w=600&auto=format&fit=crop",
-    duration: "Every morning",
-  },
-];
+import { connectToDatabase } from "@/lib/db";
+import Room from "@/models/Room";
+import Gallery from "@/models/Gallery";
 
 const guestReviews = [
   {
@@ -81,18 +29,64 @@ const guestReviews = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  let rooms: any[] = [];
+  let galleryImages: string[] = [];
+
+  try {
+    await connectToDatabase();
+    rooms = await Room.find({}).sort({ createdAt: -1 }).limit(3).lean();
+    const galleryItems = await Gallery.find({}).sort({ createdAt: -1 }).lean();
+    galleryImages = galleryItems.map((item) => item.image).filter(Boolean);
+  } catch (error) {
+    console.error("Failed to load home page data:", error);
+  }
+
+  const featuredRooms = rooms.length > 0 ? JSON.parse(JSON.stringify(rooms)) : [];
+  const heroImage = galleryImages[0] || featuredRooms[0]?.images?.[0] || "";
+  const welcomeImage = galleryImages[1] || featuredRooms[1]?.images?.[0] || heroImage;
+
+  const experienceImages = galleryImages.length > 0
+    ? galleryImages
+    : featuredRooms.flatMap((room: any) => room.images || []);
+
+  const homeExperiences = [
+    {
+      title: "Soma Ayurvedic Spa & Wellness",
+      category: "Wellness",
+      description: "Indulge in personalized massage rituals, hot stone heat therapy, and certified herbal remedies led by world-class yogic practitioners.",
+      image: experienceImages[0] || "",
+      duration: "Daily sessions",
+    },
+    {
+      title: "Summit Heights Dining Room",
+      category: "Culinary",
+      description: "A seasonal tasting menu curated by Michelin-decorated chefs, featuring organic high-altitude herbs and panoramic peaks backdrop.",
+      image: experienceImages[1] || "",
+      duration: "Dinner 6PM - 10PM",
+    },
+    {
+      title: "Guided Alpine Glacial Trek",
+      category: "Adventure",
+      description: "Explore hidden evergreen paths and crystal crevasses with our certified alpine mountaineering guides.",
+      image: experienceImages[2] || "",
+      duration: "Every morning",
+    },
+  ].filter((exp) => exp.image);
+
   return (
     <div className="space-y-0">
       {/* 1. Hero Section */}
       <section className="relative h-[95vh] flex items-center justify-center bg-neutral-950 overflow-hidden">
         {/* Background Video/Image */}
-        <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-50 scale-105"
-          style={{
-            backgroundImage: `url('https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=1600&auto=format&fit=crop')`,
-          }}
-        />
+        {heroImage && (
+          <div
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-50 scale-105"
+            style={{
+              backgroundImage: `url('${heroImage}')`,
+            }}
+          />
+        )}
         {/* Soft Radial Ambient Lighting */}
         <div className="absolute inset-0 bg-gradient-to-t from-background via-neutral-950/40 to-neutral-950" />
 
@@ -149,12 +143,14 @@ export default function HomePage() {
           </div>
 
           <div className="relative h-96 rounded-xl overflow-hidden shadow-2xl border border-border/20">
-            <div
-              className="absolute inset-0 bg-cover bg-center"
-              style={{
-                backgroundImage: `url('https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=800&auto=format&fit=crop')`,
-              }}
-            />
+            {welcomeImage && (
+              <div
+                className="absolute inset-0 bg-cover bg-center"
+                style={{
+                  backgroundImage: `url('${welcomeImage}')`,
+                }}
+              />
+            )}
           </div>
         </Container>
       </SectionWrapper>
@@ -174,13 +170,19 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {featuredRooms.map((room) => (
-              <React.Suspense key={room.slug} fallback={<div className="h-[400px] bg-card animate-pulse rounded-lg border border-border/20" />}>
-                <RoomCard room={room} />
-              </React.Suspense>
-            ))}
-          </div>
+          {featuredRooms.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-border/40 bg-card/20 py-16 text-center text-xs uppercase tracking-widest text-muted-foreground">
+              No featured rooms available right now.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {featuredRooms.map((room: any) => (
+                <React.Suspense key={room.slug} fallback={<div className="h-[400px] bg-card animate-pulse rounded-lg border border-border/20" />}>
+                  <RoomCard room={room} />
+                </React.Suspense>
+              ))}
+            </div>
+          )}
         </Container>
       </SectionWrapper>
 
@@ -196,11 +198,17 @@ export default function HomePage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {homeExperiences.map((exp) => (
-              <ExperienceCard key={exp.title} {...exp} />
-            ))}
-          </div>
+          {homeExperiences.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-border/40 bg-card/20 py-16 text-center text-xs uppercase tracking-widest text-muted-foreground">
+              No experience imagery is available right now.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {homeExperiences.map((exp) => (
+                <ExperienceCard key={exp.title} {...exp} />
+              ))}
+            </div>
+          )}
         </Container>
       </SectionWrapper>
 
