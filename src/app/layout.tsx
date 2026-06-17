@@ -7,6 +7,7 @@ import { ModalProvider } from "@/providers/ModalProvider";
 import { ToastProvider } from "@/providers/ToastProvider";
 import JsonLd from "@/components/shared/JsonLd";
 import { cn } from "@/lib/utils";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-serif",
@@ -49,6 +50,7 @@ export default function RootLayout({
             </ModalProvider>
           </ThemeProvider>
         </AuthProvider>
+        <SpeedInsights />
       </body>
     </html>
   );
